@@ -1,0 +1,1615 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <title>Autodesk AI Transparency – Sales Helper</title>
+    <style>
+        :root {
+            --bg: #292929;
+            --fg: #eeeeee;
+            --muted: #bdbdbdbd;
+            --accent: #7fd1ae;
+            --card: #353535;
+            --border: #444;
+            --chip: #3d3d3d;
+
+            /* Responsive spacing & type scales */
+            --radius: 12px;
+            --space-1: clamp(6px, 0.8vw, 8px);
+            --space-2: clamp(10px, 1.2vw, 12px);
+            --space-3: clamp(14px, 1.6vw, 16px);
+            --space-4: clamp(16px, 2vw, 20px);
+            --container-pad: clamp(12px, 3vw, 24px);
+
+            --fs-xs: clamp(11px, 1.8vw, 12px);
+            --fs-sm: clamp(12px, 2vw, 14px);
+            --fs-md: clamp(13px, 2.2vw, 15px);
+            --fs-lg: clamp(16px, 2.6vw, 18px);
+            --fs-xl: clamp(18px, 3vw, 24px);
+        }
+
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+        }
+
+        html,
+        body {
+            height: 100%;
+        }
+
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--fg);
+            font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Arial, "Noto Sans", "Helvetica Neue", sans-serif;
+            font-weight: 200;
+            line-height: 1.5;
+            font-size: var(--fs-md);
+            -webkit-text-size-adjust: 100%;
+            text-rendering: optimizeLegibility;
+        }
+
+        img,
+        svg,
+        video,
+        canvas,
+        iframe {
+            max-width: 100%;
+            height: auto;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* Header */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: var(--space-2);
+            flex-wrap: wrap;
+        }
+
+        .header-logo {
+            width: clamp(110px, 16vw, 140px);
+            height: auto;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: var(--container-pad);
+        }
+
+        /* Headings */
+        h1 {
+            font-size: var(--fs-xl);
+            margin: 0 0 var(--space-1);
+        }
+
+        h1,
+        h2,
+        h3,
+        h4,
+        h5,
+        h6 {
+            font-family: 'Inter', system-ui, -apple-system, Segoe UI, Roboto, Arial, "Noto Sans", "Helvetica Neue", sans-serif;
+            line-height: 1.2;
+        }
+
+        .sub {
+            color: var(--muted);
+            font-size: var(--fs-sm);
+            margin-bottom: var(--space-3);
+        }
+
+        /* Top summary (stacked) */
+        .summary {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: var(--space-3);
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: var(--space-3);
+            margin-bottom: var(--space-4);
+        }
+
+        .summary h2 {
+            font-size: var(--fs-lg);
+            margin: 0 0 var(--space-1);
+        }
+
+        .summary p {
+            margin: 0;
+        }
+
+        .speaking-points ul {
+            margin: var(--space-1) 0 0 var(--space-3);
+            padding: 0;
+        }
+
+        /* Chips (kept if used later) */
+        .chip {
+            display: inline-block;
+            background: var(--chip);
+            border: 1px solid var(--border);
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: var(--fs-xs);
+            color: var(--fg);
+        }
+
+        /* Two-column layout */
+        .cols {
+            display: grid;
+            grid-template-columns: 1fr 1.2fr;
+            gap: var(--space-4);
+            align-items: start;
+        }
+
+        /* Panels */
+        .panel {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: var(--space-3);
+        }
+
+        .panel h3 {
+            margin: 0 0 var(--space-2);
+            font-size: var(--fs-lg);
+        }
+
+        .panel h4 {
+            margin: var(--space-3) 0 var(--space-2);
+            font-size: var(--fs-sm);
+            color: var(--muted);
+        }
+
+        .panel p {
+            margin: var(--space-1) 0;
+        }
+
+        /* Asset area (maximize within safe bounds) */
+        .asset {
+            /* Nearly maximize viewport height while respecting tiny phones/ultrawide displays */
+            height: clamp(260px, 82dvh, 96vh);
+            border-radius: calc(var(--radius) - 2px);
+            overflow: hidden;
+            border: 1px solid var(--border);
+            background: #1f1f1f;
+            position: relative;
+        }
+
+        .asset iframe {
+            width: 100%;
+            height: 100%;
+            border: 0;
+            background: #1f1f1f;
+            /* NOTE: JS toggles display between none/block, so we don't set display here */
+        }
+
+        .asset-placeholder {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: var(--space-3);
+            color: var(--muted);
+            font-size: clamp(0.9rem, 2.5vw, 0.95rem);
+        }
+
+        /* Form row */
+        .row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: var(--space-2);
+            margin-bottom: var(--space-2);
+        }
+
+        label {
+            display: block;
+            font-size: var(--fs-xs);
+            color: var(--muted);
+            margin-bottom: 6px;
+        }
+
+        select {
+            width: 100%;
+            background: #1f1f1f;
+            color: var(--fg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 10px 12px;
+            font-size: var(--fs-sm);
+            outline: none;
+        }
+
+        select:focus-visible {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 30%, transparent);
+        }
+
+        /* Toggle boxes (Description & line items) */
+        .toggle-item {
+            border: 1px solid var(--border);
+            background: #2f2f2f;
+            border-radius: 10px;
+            padding: 10px 12px;
+            cursor: pointer;
+            transition: transform .05s ease, border-color .2s ease, background .2s ease;
+        }
+
+        .toggle-item:hover {
+            transform: translateY(-1px);
+            border-color: var(--accent);
+        }
+
+        .toggle-item:focus-visible {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 30%, transparent);
+        }
+
+        .toggle-title {
+            font-weight: 600;
+            font-size: var(--fs-sm);
+        }
+
+        .toggle-body {
+            font-size: var(--fs-sm);
+            color: var(--muted);
+            margin-top: 6px;
+        }
+
+        .list {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-2);
+            margin-top: var(--space-2);
+        }
+
+        /* Utilities */
+        .divider {
+            height: 1px;
+            background: var(--border);
+            margin: var(--space-3) 0;
+        }
+
+        .hint {
+            font-size: var(--fs-xs);
+            color: var(--muted);
+        }
+
+        a.inline {
+            color: var(--accent);
+            text-decoration: none;
+            border-bottom: 1px dotted var(--accent);
+        }
+
+        a.inline:focus-visible {
+            outline: none;
+            box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 30%, transparent);
+        }
+
+        /* ----------------------------- */
+        /*        RESPONSIVE RULES       */
+        /* ----------------------------- */
+
+        /* Medium screens: collapse two-column content to single column */
+        @media (max-width: 1024px) {
+            .cols {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Narrow tablets & large phones */
+        @media (max-width: 768px) {
+            .container {
+                padding: clamp(10px, 4vw, 16px);
+            }
+
+            .row {
+                grid-template-columns: 1fr;
+                /* stack selects */
+                gap: var(--space-2);
+            }
+        }
+
+        /* <= 605px: center logo ABOVE the H1 */
+        @media (max-width: 605px) {
+            .header {
+                flex-direction: column;
+                align-items: center;
+                text-align: center;
+                gap: 8px;
+            }
+
+            .header-logo {
+                order: -1;
+                /* move above title */
+                width: clamp(120px, 40vw, 180px);
+                margin-bottom: 20px;
+            }
+
+            h1 {
+                margin-top: 0;
+            }
+        }
+
+        /* Small phones (down to 320px) */
+        @media (max-width: 420px) {
+            :root {
+                --radius: 10px;
+            }
+
+            h1 {
+                font-size: clamp(18px, 6vw, 22px);
+            }
+
+            .panel,
+            .summary {
+                padding: clamp(10px, 3.5vw, 14px);
+                border-radius: var(--radius);
+            }
+
+            .toggle-item {
+                padding: 10px;
+                border-radius: 8px;
+            }
+
+            .header-logo {
+                width: clamp(110px, 36vw, 164px);
+            }
+        }
+
+        /* Make the asset even more dominant on smaller screens */
+        @media (max-width: 1024px) {
+            .asset {
+                height: clamp(300px, 84dvh, 96vh);
+            }
+        }
+
+        @media (max-width: 480px) {
+            .asset {
+                height: clamp(320px, 86dvh, 96vh);
+            }
+
+            .panel .asset {
+                border-radius: 10px;
+            }
+        }
+
+        /* Very small viewport height (landscape phones, etc.) */
+        @media (max-height: 540px) and (orientation: landscape) {
+            .asset {
+                height: 58vh;
+            }
+        }
+
+        /* Reduced motion preference */
+        @media (prefers-reduced-motion: reduce) {
+            .toggle-item {
+                transition: none;
+            }
+        }
+
+        /* Higher contrast preference */
+        @media (prefers-contrast: more) {
+
+            .toggle-item:hover,
+            .toggle-item:focus-visible,
+            select:focus-visible,
+            a.inline:focus-visible {
+                box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 60%, transparent);
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <noscript>
+        <div style="background:#442; color:#fff; padding:8px 12px; font:14px/1.4 Inter,system-ui,sans-serif;">
+            JavaScript is disabled in this viewer. Open this page in your browser (Safari/Chrome).
+        </div>
+    </noscript>
+    <div class="container">
+        <div class="header">
+            <h1>AI Transparency Cards for Customer Conversations</h1>
+            <div class="header-logo">
+                <!-- Autodesk logo SVG -->
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1619.27 166.13" data-testid="uh-autodesk-logo"
+                    class="uh-autodesk-logo">
+                    <path class="autodesk-logo-new_svg__uh-autodesk-logo-text" fill="#FFF"
+                        d="M1619.27 4.34h-47.94l-57.42 64.12V4.34h-40.25l.2 157.84h40.05V102.2l54.46 59.98h50.9l-73.39-77.93 73.39-79.91zm-210.51 64.91l-36.7-4.14c-21.51-2.37-26.83-7.7-26.83-15 0-8.09 11.05-15.39 32.55-15.39 20.72 0 31.57 7.7 33.54 19.34h39.46c-2-33.35-30-54.06-70.83-54.06-48.53 0-73 19.33-73 53.46 0 27.82 16.18 40.85 49.72 44.4l37.29 3.94c14.21 1.58 20.72 7.11 20.72 14.21 0 8.09-9.47 15.39-32.36 15.39-26.44 0-37.09-6.71-38.87-20.13h-38.67c1.78 36.31 25.45 54.85 76.16 54.85 46.36 0 72.21-20.32 72.21-50.9 0-26.64-15.39-42.62-44.39-45.97zm-248.8 92.93h127.06v-34.13h-86.81V99.44h69.84V65.11h-69.84V38.47h86.81V4.34h-127.06v157.84zm-94.7-157.84h-73.79v157.84h73.79c56.63 0 72.21-21.11 72.21-80.11 0-55.44-14.99-77.73-72.21-77.73zm-1.62 123.72h-32V38.47h32c25.26 0 32.75 6.91 32.75 43.6.04 33.54-8.44 45.99-32.75 45.99zM882.17 0c-57.42 0-87.21 35.31-87.21 82.86 0 47.75 29.79 83.26 87.21 83.26 57.61 0 87.4-35.51 87.4-83.26 0-47.55-29.79-82.86-87.4-82.86zm0 130.61c-29.79 0-46.17-18.15-46.17-47.75 0-29 16.38-47.35 46.17-47.35 30 0 46.17 18.35 46.17 47.35 0 29.6-16.18 47.75-46.17 47.75zM646.59 38.47h50.9v123.71h40.25V38.47h50.71V4.34H646.59v34.13zM588 101.8c0 20.52-12.63 28.81-34.14 28.81-20.91 0-34.52-8.68-34.52-28.81V4.34h-40.25v102c0 45.58 40.64 59.78 74.77 59.78 33.94 0 74.38-14.2 74.38-59.78v-102H588zM361.3 4.34l-60.57 157.84h41.63l10.57-29.6h67.62l10.4 29.6h43L412.64 4.34zm3.61 94.7l22.11-61.87 21.74 61.89zM1.24 162.19l141.34-87.92h73.32a4.28 4.28 0 014.28 4.29 3.72 3.72 0 01-2 3.6l-69.42 41.62c-4.51 2.7-6.09 8.12-6.09 12.18l-.07 26.23h88.22V9.75a5.41 5.41 0 00-5.64-5.42H141L0 91.87v70.32z">
+                    </path>
+                </svg>
+            </div>
+        </div>
+        <div class="sub">Pick a product and AI feature, then use the guidance and line-item value props
+            for your conversation.</div>
+
+        <!-- Top: value prop + speaking points (stacked) -->
+        <div class="summary" id="summary">
+            <div>
+                <h2 id="genTitle">Value proposition</h2>
+                <p id="genValueProp">Select a product and AI feature to see a quick, customer-friendly summary here.</p>
+            </div>
+            <div class="speaking-points">
+                <h2>Speaking points</h2>
+                <ul id="speakingPoints">
+                    <li class="muted">You’ll see 3–5 punchy talk tracks here once you pick a feature.</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="cols">
+            <!-- LEFT: Transparency card asset -->
+            <div class="panel hidden" id="leftPanel">
+                <h3>AI Transparency (source card)</h3>
+                <div class="asset" id="asset">
+                    <iframe id="assetFrame" title="AI Transparency Card" src="" loading="lazy"></iframe>
+                    <div id="assetPlaceholder" class="asset-placeholder">
+                        Select a product and AI feature on the right to view its transparency card here.
+                    </div>
+                </div>
+                <div class="hint" style="margin-top:8px">
+                    Source card shown for reference. For a larger view, open in a new tab after selecting a feature.
+                    <span id="assetLinkWrap"></span>
+                </div>
+            </div>
+
+            <!-- RIGHT: Flow + Description + Lists -->
+            <div class="panel">
+                <h3>Selection & Details</h3>
+                <div class="row">
+                    <div id="productSelectWrap">
+                        <label for="productSelect">1) Select product</label>
+                        <select id="productSelect"></select>
+                    </div>
+                    <div id="featureSelectWrap" class="hidden">
+                        <label for="featureSelect">2) Select AI feature</label>
+                        <select id="featureSelect" disabled></select>
+                    </div>
+                </div>
+
+                <div id="detailsPanel" class="hidden">
+                    <h4>3) Description</h4>
+                    <div class="toggle-item" id="desc" title="Click to toggle the description.">
+                        <div class="toggle-title">Description</div>
+                    </div>
+
+                    <div class="divider"></div>
+
+                    <h4>4) Feature information</h4>
+                    <div id="featureInfo" class="list"></div>
+
+                    <h4 style="margin-top:16px">5) Trust ingredients</h4>
+                    <div id="trustList" class="list"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+
+        // AI Transparency Cards Information
+        const DATA = {
+            products: [
+
+                // AutoCAD
+                {
+                    id: "autocad",
+                    name: "Autodesk AutoCAD",
+                    features: [
+                        {
+                            "id": "smart-blocks-detect-and-convert-tech-preview",
+                            "name": "Smart Blocks: Detect and Convert (Tech Preview)",
+                            "assetUrl": "https://damassets.autodesk.net/content/dam/autodesk/www/pdfs/autocad-smart-blocks-detect-and-convert2.pdf?_gl=1*uq375z*_gcl_au*MTgxNDQyOTY1OS4xNzU1MTk3MDky*FPAU*OTI3MjE0ODU2LjE3NTUxOTcwOTQ.*_ga*NDE1NjU5ODcuMTc1NTE5NzA5MQ..*_ga_NZSJ72N6RX*czE3NTUyODM1MTMkbzUkZzEkdDE3NTUyODM4MzckajQ0JGwwJGgw",
+                            "cardImageUrl": "https://damassets.autodesk.net/content/dam/autodesk/www/pdfs/autocad-smart-blocks-detect-and-convert2.pdf?_gl=1*uq375z*_gcl_au*MTgxNDQyOTY1OS4xNzU1MTk3MDky*FPAU*OTI3MjE0ODU2LjE3NTUxOTcwOTQ.*_ga*NDE1NjU5ODcuMTc1NTE5NzA5MQ..*_ga_NZSJ72N6RX*czE3NTUyODM1MTMkbzUkZzEkdDE3NTUyODM4MzckajQ0JGwwJGgw",
+                            "generalValueProp": "Detects exploded objects in AutoCAD drawings and assists in converting them into organized blocks, improving efficiency and drawing structure.",
+                            "speakingPoints": [
+                                "Identifies exploded objects in CAD drawings",
+                                "Automates conversion into reusable blocks",
+                                "Uses proprietary graph network technology",
+                                "Operates under user control with opt-out choice",
+                                "Encrypts customer content during storage and transfer"
+                            ],
+                            "descriptionLayman": "This feature scans a CAD drawing, finds objects that have been broken apart, and helps the user turn them back into structured, reusable blocks. This makes editing easier and keeps the drawing organized.",
+                            "featureInfoProps": {
+                                "Feature functionality": { "value": "Automate", "valueProp": "Performs detection and conversion tasks automatically, reducing repetitive manual work." },
+                                "Model source": { "value": "Proprietary", "valueProp": "Uses Autodesk’s internally developed models for optimized performance and integration." },
+                                "Primary technique": { "value": "Graph Network", "valueProp": "Leverages a network-based approach to identify and group related drawing elements." }
+                            },
+                            "trustProps": {
+                                "User directed feature": { "value": "Yes", "valueProp": "You trigger and steer it—nothing runs without your say-so." },
+                                "Personal data": { "value": "No", "valueProp": "No personal data involved—simplifies compliance and privacy handling." },
+                                "Data source(s)": { "value": "Customer content (e.g. Drawings)", "valueProp": "Works directly with your drawing files to identify and convert objects." },
+                                "Choice format": { "value": "Turn Off", "valueProp": "You can disable the feature entirely if you prefer not to use it." },
+                                "Encryption at-rest": { "value": "Yes", "valueProp": "Stored data is encrypted, reducing the risk of unauthorized access." },
+                                "Encryption in-transit": { "value": "Yes", "valueProp": "Data is encrypted while being transmitted to ensure secure handling." },
+                                "Other safeguards": { "value": "De-identification", "valueProp": "Removes identifiable information from data to protect privacy." }
+                            }
+                        }
+                    ]
+                },
+
+                // Autodesk AutoSpecs
+                {
+                    id: "autospecs",
+                    name: "Autodesk AutoSpecs",
+                    features: [
+                        {
+                            "id": "automated-submittals-logs",
+                            "name": "Automated Submittals Logs",
+                            "assetUrl": "https://damassets.autodesk.net/content/dam/autodesk/www/pdfs/autospecs-automated-submittals-logs2.pdf?_gl=1*uq375z*_gcl_au*MTgxNDQyOTY1OS4xNzU1MTk3MDky*FPAU*OTI3MjE0ODU2LjE3NTUxOTcwOTQ.*_ga*NDE1NjU5ODcuMTc1NTE5NzA5MQ..*_ga_NZSJ72N6RX*czE3NTUyODM1MTMkbzUkZzEkdDE3NTUyODM4MzckajQ0JGwwJGgw",
+                            "cardImageUrl": "",
+                            "generalValueProp": "Quickly scans specification documents to create submittal logs, saving time and improving accuracy in construction workflows.",
+                            "speakingPoints": [
+                                "Reads specification documents to find submittal requirements",
+                                "Generates logs within minutes instead of hours",
+                                "Uses open-source classification techniques",
+                                "Works with customer content such as specific text patterns",
+                                "Includes anonymization and de-identification safeguards"
+                            ],
+                            "descriptionLayman": "This feature reads through a project’s specification documents and quickly compiles a list of required submittals. It reduces the need for manual review and helps ensure the log is accurate and complete.",
+                            "featureInfoProps": {
+                                "Feature functionality": { "value": "Automate", "valueProp": "Eliminates repetitive manual work by generating submittal logs automatically." },
+                                "Model source": { "value": "Open Source", "valueProp": "Leverages publicly available models for transparency and flexibility." },
+                                "Primary technique": { "value": "Classification", "valueProp": "Categorizes and extracts relevant information from text to build the submittal log." }
+                            },
+                            "trustProps": {
+                                "User directed feature": { "value": "Yes", "valueProp": "You control when and how the submittal log is generated." },
+                                "Personal data": { "value": "No", "valueProp": "No personal data involved—simplifies privacy compliance." },
+                                "Data source(s)": { "value": "Customer content (e.g. Specific text patterns)", "valueProp": "Processes your project documents to identify required submittals." },
+                                "Choice format": { "value": "No", "valueProp": "No consent configuration is needed as personal data isn’t used." },
+                                "Encryption at-rest": { "value": "Yes", "valueProp": "Stored data is encrypted, reducing risk of unauthorized access." },
+                                "Encryption in-transit": { "value": "Yes", "valueProp": "Data is encrypted while being transmitted to protect confidentiality." },
+                                "Other safeguards": { "value": "Anonymization, De-identification", "valueProp": "Removes identifiable details from data to further protect privacy." }
+                            }
+                        }
+                    ]
+                },
+
+                // Autodesk BuildingConnected
+                {
+                    id: "building",
+                    name: "Autodesk BuildingConnected",
+                    features: [
+                        {
+                            "id": "subcontractor-recommendations",
+                            "name": "Subcontractor Recommendations",
+                            "assetUrl": "https://damassets.autodesk.net/content/dam/autodesk/www/pdfs/ai-transparency-card-buildingconnected-subcontractor-recommendations.pdf?_gl=1*1hwp2uu*_gcl_au*MTgxNDQyOTY1OS4xNzU1MTk3MDky*FPAU*OTI3MjE0ODU2LjE3NTUxOTcwOTQ.*_ga*NDE1NjU5ODcuMTc1NTE5NzA5MQ..*_ga_NZSJ72N6RX*czE3NTUyODM1MTMkbzUkZzEkdDE3NTUyODM4MzckajQ0JGwwJGgw",
+                            "cardImageUrl": "",
+                            "generalValueProp": "Analyzes geographic and trade expertise data to recommend the most suitable subcontractors for bidding on a project.",
+                            "speakingPoints": [
+                                "Identifies top subcontractors based on location and trade",
+                                "Analyzes customer content like trade profiles and bids",
+                                "Uses proprietary classification models",
+                                "Protects data through anonymization and de-identification",
+                                "Encrypts information during storage and transfer"
+                            ],
+                            "descriptionLayman": "This feature looks at project details like location and trade requirements, then suggests subcontractors who are most likely to be a good fit for bidding, helping streamline the selection process.",
+                            "featureInfoProps": {
+                                "Feature functionality": { "value": "Analyze", "valueProp": "Examines data to recommend subcontractors who match project needs." },
+                                "Model source": { "value": "Proprietary", "valueProp": "Uses Autodesk’s internally developed models for accurate recommendations." },
+                                "Primary technique": { "value": "Classification", "valueProp": "Organizes and ranks subcontractors based on relevant data attributes." }
+                            },
+                            "trustProps": {
+                                "User directed feature": { "value": "Yes", "valueProp": "You initiate and control when recommendations are made." },
+                                "Personal data": { "value": "No", "valueProp": "No personal data involved—simplifies compliance." },
+                                "Data source(s)": { "value": "Customer Content (e.g. Trade profiles and bids)", "valueProp": "Relies on your trade and bid data to generate relevant recommendations." },
+                                "Choice format": { "value": "N/A", "valueProp": "No consent setting is required as no personal data is used." },
+                                "Encryption at-rest": { "value": "Yes", "valueProp": "Secures stored information against unauthorized access." },
+                                "Encryption in-transit": { "value": "Yes", "valueProp": "Encrypts data during transfer for added security." },
+                                "Other safeguards": { "value": "Anonymization, De-identification", "valueProp": "Removes or obscures identifiable information to protect privacy." }
+                            }
+                        },
+                        {
+                            "id": "bid-forwarding",
+                            "name": "Bid Forwarding",
+                            "assetUrl": "https://damassets.autodesk.net/content/dam/autodesk/www/pdfs/building-connect-bid-forward6.pdf?_gl=1*1g06sx6*_gcl_au*MTgxNDQyOTY1OS4xNzU1MTk3MDky*FPAU*OTI3MjE0ODU2LjE3NTUxOTcwOTQ.*_ga*NDE1NjU5ODcuMTc1NTE5NzA5MQ..*_ga_NZSJ72N6RX*czE3NTUyODM1MTMkbzUkZzEkdDE3NTUyODQwNzckajYwJGwwJGgw",
+                            "cardImageUrl": "",
+                            "generalValueProp": "Enables subcontractors to automatically extract relevant details from bid invitation emails into their Bid Board, streamlining invite management from multiple general contractors.",
+                            "speakingPoints": [
+                                "Automatically processes bid invitation emails",
+                                "Extracts key details for easier bid tracking",
+                                "Aggregates invites from multiple contractors",
+                                "Uses proprietary computer vision models",
+                                "Secures data with encryption and anonymization safeguards"
+                            ],
+                            "descriptionLayman": "This tool helps subcontractors by scanning their bid invitation emails, pulling out important details, and adding them to a centralized Bid Board so they can keep track of all invites in one place.",
+                            "featureInfoProps": {
+                                "Feature functionality": { "value": "Automate", "valueProp": "Reduces manual work by automatically extracting and organizing bid details." },
+                                "Model source": { "value": "Proprietary", "valueProp": "Uses Autodesk’s proprietary models for optimized email content recognition." },
+                                "Primary technique": { "value": "Computer Vision", "valueProp": "Analyzes the content of bid invitations to identify and extract relevant fields." }
+                            },
+                            "trustProps": {
+                                "User directed feature": { "value": "Yes", "valueProp": "You decide when bid emails are processed." },
+                                "Personal data": { "value": "No", "valueProp": "No personal data is used—simplifies privacy compliance." },
+                                "Data source(s)": { "value": "Customer content (e.g. Invitation emails)", "valueProp": "Processes your bid invitation emails to extract necessary details." },
+                                "Choice format": { "value": "No", "valueProp": "No additional consent step is required since personal data isn’t used." },
+                                "Encryption at-rest": { "value": "Yes", "valueProp": "Data is encrypted while stored to protect it from unauthorized access." },
+                                "Encryption in-transit": { "value": "Yes", "valueProp": "Data is encrypted while being transferred to ensure confidentiality." },
+                                "Other safeguards": { "value": "Anonymization, De-identification", "valueProp": "Removes or masks identifying details to protect privacy." }
+                            }
+                        }
+                    ]
+                },
+
+                // Autodesk Construction Cloud
+                {
+                    id: "construction",
+                    name: "Autodesk Construction Cloud",
+                    features: [
+                        {
+                            "id": "photo-autotags",
+                            "name": "Photo Autotags",
+                            "assetUrl": "https://damassets.autodesk.net/content/dam/autodesk/www/pdfs/ai-transparency-card-acc-photo-autotags.pdf?_gl=1*18v67ij*_gcl_au*MTgxNDQyOTY1OS4xNzU1MTk3MDky*FPAU*OTI3MjE0ODU2LjE3NTUxOTcwOTQ.*_ga*NDE1NjU5ODcuMTc1NTE5NzA5MQ..*_ga_NZSJ72N6RX*czE3NTUyODM1MTMkbzUkZzEkdDE3NTUyODQwNzckajYwJGwwJGgw",
+                            "cardImageUrl": "",
+                            "generalValueProp": "Automatically applies up to 50 construction element tags as metadata to photos, improving searchability and organization.",
+                            "speakingPoints": [
+                                "Adds up to 50 relevant construction element tags per photo",
+                                "Automates photo tagging to save manual work",
+                                "Uses proprietary computer vision models",
+                                "Processes customer content such as elements within photos",
+                                "Protects privacy through aggregation and anonymization"
+                            ],
+                            "descriptionLayman": "This feature scans construction photos and automatically tags them with relevant elements—like walls, beams, or equipment—so they can be easily found and organized later without manual tagging.",
+                            "featureInfoProps": {
+                                "Feature functionality": { "value": "Automate", "valueProp": "Removes the need for manual tagging by applying relevant tags automatically." },
+                                "Model source": { "value": "Proprietary", "valueProp": "Uses Autodesk’s internally developed models for accurate photo recognition." },
+                                "Primary technique": { "value": "Computer Vision", "valueProp": "Analyzes image content to identify and label construction elements." }
+                            },
+                            "trustProps": {
+                                "User directed feature": { "value": "Yes", "valueProp": "You control when and which photos are processed for tagging." },
+                                "Personal data": { "value": "No", "valueProp": "No personal data is involved—simplifies privacy compliance." },
+                                "Data source(s)": { "value": "Customer content (e.g. Elements within photo)", "valueProp": "Uses your project photos to detect and tag relevant construction elements." },
+                                "Choice format": { "value": "No", "valueProp": "No additional consent step is needed as no personal data is used." },
+                                "Encryption at-rest": { "value": "Yes", "valueProp": "Secures stored data to prevent unauthorized access." },
+                                "Encryption in-transit": { "value": "Yes", "valueProp": "Encrypts data while it is transferred to ensure security." },
+                                "Other safeguards": { "value": "Aggregated, Anonymized", "valueProp": "Data is aggregated and anonymized to further protect privacy." }
+                            }
+                        },
+                        {
+                            "id": "ai-assistant-for-construction",
+                            "name": "AI Assistant for Construction",
+                            "assetUrl": "https://damassets.autodesk.net/content/dam/autodesk/www/pdfs/ai-transparency-card-acc-ai-assistant-for-construction.pdf?_gl=1*7c6agj*_gcl_au*MTgxNDQyOTY1OS4xNzU1MTk3MDky*FPAU*OTI3MjE0ODU2LjE3NTUxOTcwOTQ.*_ga*NDE1NjU5ODcuMTc1NTE5NzA5MQ..*_ga_NZSJ72N6RX*czE3NTUyODM1MTMkbzUkZzEkdDE3NTUyODQwNzckajYwJGwwJGgw",
+                            "cardImageUrl": "",
+                            "generalValueProp": "Provides intelligent access to construction project data, delivering actionable insights starting with project specifications.",
+                            "speakingPoints": [
+                                "Analyzes project data to provide relevant insights",
+                                "Uses licensed models with retrieval augmented generation",
+                                "Designed for intelligent querying of construction information",
+                                "No personal data is used",
+                                "Implements restricted access controls for added security"
+                            ],
+                            "descriptionLayman": "This tool helps construction teams quickly find useful information in their project data by intelligently analyzing specifications and returning insights that can guide decisions.",
+                            "featureInfoProps": {
+                                "Feature functionality": { "value": "Analyze", "valueProp": "Examines project data to extract and deliver actionable insights." },
+                                "Model source": { "value": "Licensed", "valueProp": "Uses licensed models for reliable and secure performance." },
+                                "Primary technique": { "value": "Retrieval Augmented Generation", "valueProp": "Combines data retrieval with AI generation to provide precise, context-aware responses." }
+                            },
+                            "trustProps": {
+                                "User directed feature": { "value": "Yes", "valueProp": "You initiate and guide when and how the analysis is run." },
+                                "Personal data": { "value": "No", "valueProp": "No personal data is involved—simplifies privacy and compliance." },
+                                "Data source(s)": { "value": "N/A", "valueProp": "No specific data sources listed for this feature." },
+                                "Choice format": { "value": "N/A", "valueProp": "No consent settings required because personal data isn’t used." },
+                                "Encryption at-rest": { "value": "Yes", "valueProp": "Secures stored data to reduce the risk of unauthorized access." },
+                                "Encryption in-transit": { "value": "Yes", "valueProp": "Encrypts data while being transferred to maintain confidentiality." },
+                                "Other safeguards": { "value": "Restricted Access", "valueProp": "Limits access to authorized users only, reducing potential misuse." }
+                            }
+                        },
+                        {
+                            "id": "construction-iq",
+                            "name": "Construction IQ",
+                            "assetUrl": "https://damassets.autodesk.net/content/dam/autodesk/www/pdfs/construction-cloud-construction-iq3.pdf?_gl=1*1iwmtpg*_gcl_au*MTgxNDQyOTY1OS4xNzU1MTk3MDky*FPAU*OTI3MjE0ODU2LjE3NTUxOTcwOTQ.*_ga*NDE1NjU5ODcuMTc1NTE5NzA5MQ..*_ga_NZSJ72N6RX*czE3NTUyODM1MTMkbzUkZzEkdDE3NTUyODQwNzckajYwJGwwJGgw",
+                            "cardImageUrl": "",
+                            "generalValueProp": "Analyzes construction data to produce dashboards that highlight and prioritize project risks across design, quality, safety, and management workflows.",
+                            "speakingPoints": [
+                                "Provides visual dashboards for construction risk management",
+                                "Identifies and prioritizes risks in design, quality, safety, and workflows",
+                                "Uses proprietary classification models",
+                                "Processes commercial data with anonymization safeguards",
+                                "Encrypts data during storage and transfer"
+                            ],
+                            "descriptionLayman": "This tool reviews construction project data and creates visual dashboards that help teams spot and address potential risks in areas like design, quality, safety, and project management.",
+                            "featureInfoProps": {
+                                "Feature functionality": { "value": "Analyze", "valueProp": "Examines data to uncover and prioritize potential risks." },
+                                "Model source": { "value": "Proprietary", "valueProp": "Uses Autodesk’s proprietary models for specialized risk detection." },
+                                "Primary technique": { "value": "Classification", "valueProp": "Sorts and categorizes information to highlight specific risks." }
+                            },
+                            "trustProps": {
+                                "User directed feature": { "value": "Yes", "valueProp": "You control when the analysis is performed." },
+                                "Personal data": { "value": "No", "valueProp": "No personal data involved—simplifies compliance requirements." },
+                                "Data source(s)": { "value": "Commercial data", "valueProp": "Relies on business-related data to identify and assess project risks." },
+                                "Choice format": { "value": "N/A", "valueProp": "No consent settings required as personal data is not used." },
+                                "Encryption at-rest": { "value": "Yes", "valueProp": "Data is encrypted while stored to ensure security." },
+                                "Encryption in-transit": { "value": "Yes", "valueProp": "Data is encrypted during transfer to protect confidentiality." },
+                                "Other safeguards": { "value": "Anonymization, De-identification", "valueProp": "Removes identifiable details from data to enhance privacy protection." }
+                            }
+                        },
+                        {
+                            "id": "automated-specifications-sectioning",
+                            "name": "Automated Specifications Sectioning",
+                            "assetUrl": "https://damassets.autodesk.net/content/dam/autodesk/www/pdfs/construction-cloud-automated-spec6.pdf?_gl=1*1y49d1b*_gcl_au*MTgxNDQyOTY1OS4xNzU1MTk3MDky*FPAU*OTI3MjE0ODU2LjE3NTUxOTcwOTQ.*_ga*NDE1NjU5ODcuMTc1NTE5NzA5MQ..*_ga_NZSJ72N6RX*czE3NTUyODM1MTMkbzUkZzEkdDE3NTUyODQwNzckajYwJGwwJGgw",
+                            "cardImageUrl": "",
+                            "generalValueProp": "Automatically divides large specification documents into clear, manageable sections, improving readability and accessibility.",
+                            "speakingPoints": [
+                                "Splits large specification documents into smaller, digestible parts",
+                                "Automates the sectioning process to save manual effort",
+                                "Uses open-source classification models",
+                                "Processes customer content such as specification layouts",
+                                "Protects privacy through anonymization and de-identification"
+                            ],
+                            "descriptionLayman": "This tool helps break down lengthy specification documents into smaller, well-defined sections, making them easier to read and navigate without having to manually sort through them.",
+                            "featureInfoProps": {
+                                "Feature functionality": { "value": "Automate", "valueProp": "Performs the sectioning process automatically, saving time and reducing manual work." },
+                                "Model source": { "value": "Open Source", "valueProp": "Uses publicly available models for transparency and adaptability." },
+                                "Primary technique": { "value": "Classification", "valueProp": "Classifies document content to determine logical section breaks." }
+                            },
+                            "trustProps": {
+                                "User directed feature": { "value": "Yes", "valueProp": "You control when and which documents are processed." },
+                                "Personal data": { "value": "No", "valueProp": "No personal data is involved—simplifies privacy compliance." },
+                                "Data source(s)": { "value": "Customer content (e.g. Specification document layouts)", "valueProp": "Uses your specification documents to determine appropriate sectioning." },
+                                "Choice format": { "value": "No", "valueProp": "No additional consent step is needed because personal data isn’t used." },
+                                "Encryption at-rest": { "value": "Yes", "valueProp": "Data is encrypted while stored to protect it from unauthorized access." },
+                                "Encryption in-transit": { "value": "Yes", "valueProp": "Data is encrypted while in transit to maintain confidentiality." },
+                                "Other safeguards": { "value": "Anonymization, De-identification", "valueProp": "Removes or masks identifying details to protect privacy." }
+                            }
+                        },
+                        {
+                            "id": "automated-object-generation",
+                            "name": "Automated Object Generation",
+                            "assetUrl": "https://damassets.autodesk.net/content/dam/autodesk/www/pdfs/construction-cloud-automated-object-generation.pdf?_gl=1*9r3stk*_gcl_au*MTgxNDQyOTY1OS4xNzU1MTk3MDky*FPAU*OTI3MjE0ODU2LjE3NTUxOTcwOTQ.*_ga*NDE1NjU5ODcuMTc1NTE5NzA5MQ..*_ga_NZSJ72N6RX*czE3NTUyODM1MTMkbzUkZzEkdDE3NTUyODQwNzckajYwJGwwJGgw",
+                            "cardImageUrl": "",
+                            "generalValueProp": "Speeds up creation of text-based data objects by generating content from short prompts or multimedia submissions, with easy review and adjustment before finalizing.",
+                            "speakingPoints": [
+                                "Generates text-based data objects from short prompts or multimedia",
+                                "Reduces manual entry time for object creation",
+                                "Uses proprietary transformer-based AI models",
+                                "Allows user review and adjustment before finalization",
+                                "Secures data with encryption at-rest and in-transit"
+                            ],
+                            "descriptionLayman": "This feature helps you create structured data more quickly by using AI to fill in details from a short description or multimedia submission. You can then review and tweak the content before saving it.",
+                            "featureInfoProps": {
+                                "Feature functionality": { "value": "Automate", "valueProp": "Automates the generation of data object fields, saving time and reducing manual effort." },
+                                "Model source": { "value": "Proprietary", "valueProp": "Uses Autodesk’s proprietary models for reliable, context-aware generation." },
+                                "Primary technique": { "value": "Transformer", "valueProp": "Employs transformer-based AI models for natural language understanding and content creation." }
+                            },
+                            "trustProps": {
+                                "User directed feature": { "value": "Yes", "valueProp": "You choose when to generate and review content." },
+                                "Personal data": { "value": "No", "valueProp": "No personal data is used—simplifies privacy compliance." },
+                                "Data source(s)": { "value": "N/A", "valueProp": "No specific data sources listed for this feature." },
+                                "Choice format": { "value": "N/A", "valueProp": "No consent settings required since personal data isn’t used." },
+                                "Encryption at-rest": { "value": "Yes", "valueProp": "Stored data is encrypted to prevent unauthorized access." },
+                                "Encryption in-transit": { "value": "Yes", "valueProp": "Data is encrypted while being transferred to maintain confidentiality." },
+                                "Other safeguards": { "value": "N/A", "valueProp": "No additional safeguards beyond standard security measures are noted." }
+                            }
+                        }
+                    ]
+                },
+
+                // Autodesk Dynamo
+                {
+                    id: "dynamo",
+                    name: "Autodesk Dynamo",
+                    features: [
+                        {
+                            "id": "ml-node-autocomplete",
+                            "name": "ML Node Autocomplete",
+                            "assetUrl": "https://damassets.autodesk.net/content/dam/autodesk/draftr/28335/Dynamo-ML-Node-Autocomplete_ax.pdf?_gl=1*6wn8si*_gcl_au*MTgxNDQyOTY1OS4xNzU1MTk3MDky*FPAU*OTI3MjE0ODU2LjE3NTUxOTcwOTQ.*_ga*NDE1NjU5ODcuMTc1NTE5NzA5MQ..*_ga_NZSJ72N6RX*czE3NTUyNjA1MzgkbzMkZzEkdDE3NTUyNjA1NzAkajI4JGwwJGgw",
+                            "cardImageUrl": "",
+                            "generalValueProp": "Given a selected node, it predicts likely upstream or downstream nodes and ranks them, speeding graph authoring while you stay in control.",
+                            "speakingPoints": [
+                                "Augments node authoring with ranked suggestions.",
+                                "Predictor technique surfaces likely next or prior nodes.",
+                                "Proprietary model tuned for Dynamo workflows.",
+                                "User directed: runs only when you invoke it.",
+                                "No personal data; uses customer node connections."
+                            ],
+                            "descriptionLayman": "You pick a node and the tool recommends which nodes to connect next (or previously). It shows a ranked list so you can quickly add the right pieces and build graphs faster without losing control.",
+                            "featureInfoProps": {
+                                "Feature functionality": { "value": "Augment", "valueProp": "Assists your work rather than replacing it, reducing search and trial-and-error while you remain in charge." },
+                                "Model source": { "value": "Proprietary", "valueProp": "Vendor-maintained model that provides consistent behavior and support." },
+                                "Primary technique": { "value": "Predictor", "valueProp": "Predictive approach that infers likely node connections to speed selection and wiring." }
+                            },
+                            "trustProps": {
+                                "User directed feature": { "value": "Yes", "valueProp": "Runs only when you choose to use it—no background processing." },
+                                "Personal data": { "value": "No", "valueProp": "Does not use personal information, keeping privacy straightforward." },
+                                "Data source(s)": { "value": "Customer content (e.g. node connections)", "valueProp": "Relies on your own graph context so suggestions match your workflow; no external scraping implied." },
+                                "Choice format": { "value": "Opt-out", "valueProp": "You can disable or stop using the feature if you prefer." },
+                                "Encryption at-rest": { "value": "Yes", "valueProp": "Project data is protected while stored, aligning with standard practices." },
+                                "Encryption in-transit": { "value": "Yes", "valueProp": "Data is protected while being transferred between components." },
+                                "Other safeguards": { "value": "Anonymization", "valueProp": "Identifiers are removed or obfuscated to reduce exposure risk." }
+                            }
+                        }
+                    ]
+                },
+
+                // Autodesk Flame
+                {
+                    id: "flame",
+                    name: "Autodesk Flame",
+                    features: [
+                        {
+                            "id": "ml-depth",
+                            "name": "ML Depth",
+                            "assetUrl": "https://damassets.autodesk.net/content/dam/autodesk/www/pdfs/ai-transparency-card-flame-ml-depth.pdf?_gl=1*1ef7jgy*_gcl_au*MTgxNDQyOTY1OS4xNzU1MTk3MDky*FPAU*OTI3MjE0ODU2LjE3NTUxOTcwOTQ.*_ga*NDE1NjU5ODcuMTc1NTE5NzA5MQ..*_ga_NZSJ72N6RX*czE3NTUyNzAxNDAkbzQkZzEkdDE3NTUyNzAyMzgkajYwJGwwJGgw",
+                            "cardImageUrl": "",
+                            "generalValueProp": "Generates a depth data pass from images to streamline VFX and finishing tasks, enabling more precise color grading and matte isolation based on camera depth.",
+                            "speakingPoints": [
+                                "Analyzes images to create accurate depth maps",
+                                "Supports VFX workflows with camera depth data",
+                                "Helps isolate mattes for targeted color grading",
+                                "Uses open-source computer vision techniques",
+                                "Operates under user control without personal data"
+                            ],
+                            "descriptionLayman": "This feature looks at a picture and figures out how far away each part of the scene is from the camera. That depth information can then be used to make visual effects and finishing work, like color adjustments, faster and more accurate.",
+                            "featureInfoProps": {
+                                "Feature functionality": { "value": "Augment", "valueProp": "Enhances existing workflows by adding depth-based capabilities for improved creative control." },
+                                "Model source": { "value": "Open-source", "valueProp": "Built from publicly available models, allowing transparency and community-driven improvements." },
+                                "Primary technique": { "value": "Computer Vision", "valueProp": "Uses algorithms that interpret and process images to extract depth information." }
+                            },
+                            "trustProps": {
+                                "User directed feature": { "value": "Yes", "valueProp": "You trigger and steer it—nothing runs without your say-so." },
+                                "Personal data": { "value": "No", "valueProp": "No personal data involved—simplifies approvals." },
+                                "Data source(s)": { "value": "Open-source", "valueProp": "Relies on publicly available datasets, supporting openness and reproducibility." },
+                                "Choice format": { "value": "N/A", "valueProp": "No additional consent flow needed because personal data isn’t used." },
+                                "Encryption at-rest": { "value": "Yes", "valueProp": "Stored data is encrypted, reducing the risk of unauthorized access." },
+                                "Encryption in-transit": { "value": "N/A", "valueProp": "Not applicable as no sensitive data is transmitted." },
+                                "Other safeguards": { "value": "N/A", "valueProp": "No extra safeguards required beyond standard data handling practices." }
+                            }
+                        },
+                        {
+                            "id": "sky-extraction-keyer",
+                            "name": "Sky Extraction Keyer",
+                            "assetUrl": "https://damassets.autodesk.net/content/dam/autodesk/www/pdfs/ai-transparency-card-flame-sky-extraction-keyer.pdf?_gl=1*275svi*_gcl_au*MTgxNDQyOTY1OS4xNzU1MTk3MDky*FPAU*OTI3MjE0ODU2LjE3NTUxOTcwOTQ.*_ga*NDE1NjU5ODcuMTc1NTE5NzA5MQ..*_ga_NZSJ72N6RX*czE3NTUyODM1MTMkbzUkZzAkdDE3NTUyODM1MTMkajYwJGwwJGgw",
+                            "cardImageUrl": "",
+                            "generalValueProp": "Automatically detects and isolates skies in images, streamlining visual effects and compositing tasks that require sky-specific adjustments.",
+                            "speakingPoints": [
+                                "Identifies and separates skies from other scene elements",
+                                "Automates sky isolation for faster visual workflows",
+                                "Uses open-source computer vision algorithms",
+                                "Operates without personal data involvement",
+                                "Encryption safeguards protect stored data"
+                            ],
+                            "descriptionLayman": "This feature can look at a picture or video frame and automatically pick out just the sky, making it easier to replace, edit, or enhance it without affecting the rest of the image.",
+                            "featureInfoProps": {
+                                "Feature functionality": { "value": "Automate", "valueProp": "Performs the sky detection process automatically, saving manual effort and time." },
+                                "Model source": { "value": "Open-source", "valueProp": "Uses publicly available models, promoting transparency and collaboration." },
+                                "Primary technique": { "value": "Computer Vision", "valueProp": "Applies image analysis methods to locate and extract sky regions accurately." }
+                            },
+                            "trustProps": {
+                                "User directed feature": { "value": "Yes", "valueProp": "You trigger and steer it—nothing runs without your say-so." },
+                                "Personal data": { "value": "No", "valueProp": "No personal data involved—simplifies approvals." },
+                                "Data source(s)": { "value": "Open-source", "valueProp": "Relies on publicly available datasets, ensuring transparency and reproducibility." },
+                                "Choice format": { "value": "N/A", "valueProp": "No additional consent flow needed because personal data isn’t used." },
+                                "Encryption at-rest": { "value": "Yes", "valueProp": "Stored data is encrypted, reducing the risk of unauthorized access." },
+                                "Encryption in-transit": { "value": "N/A", "valueProp": "Not applicable as no sensitive data is transmitted." },
+                                "Other safeguards": { "value": "N/A", "valueProp": "No extra safeguards required beyond standard data handling practices." }
+                            }
+                        },
+                        {
+                            "id": "camera-analysis",
+                            "name": "Camera Analysis",
+                            "assetUrl": "https://damassets.autodesk.net/content/dam/autodesk/www/pdfs/flame-camera-analysis2.pdf?_gl=1*12tg131*_gcl_au*MTgxNDQyOTY1OS4xNzU1MTk3MDky*FPAU*OTI3MjE0ODU2LjE3NTUxOTcwOTQ.*_ga*NDE1NjU5ODcuMTc1NTE5NzA5MQ..*_ga_NZSJ72N6RX*czE3NTUyODM1MTMkbzUkZzAkdDE3NTUyODM2MTMkajYwJGwwJGgw",
+                            "cardImageUrl": "",
+                            "generalValueProp": "Converts 2D camera footage into 3D point clouds, enabling precise object placement, masking, and color grading within a scene.",
+                            "speakingPoints": [
+                                "Generates 3D point clouds from 2D sequences",
+                                "Automates camera-based scene analysis",
+                                "Enables accurate object positioning and masking",
+                                "Supports targeted color grading workflows",
+                                "Uses open-source computer vision technology"
+                            ],
+                            "descriptionLayman": "This tool takes regular camera footage and figures out where things are in 3D space. That information can then be used to place new objects accurately, mask parts of the scene, or adjust colors more precisely.",
+                            "featureInfoProps": {
+                                "Feature functionality": { "value": "Automate", "valueProp": "Performs camera analysis and 3D reconstruction automatically, reducing manual setup time." },
+                                "Model source": { "value": "Open-source", "valueProp": "Uses publicly available models, fostering transparency and collaboration." },
+                                "Primary technique": { "value": "Computer Vision", "valueProp": "Applies image processing techniques to extract 3D data from 2D footage." }
+                            },
+                            "trustProps": {
+                                "User directed feature": { "value": "Yes", "valueProp": "You trigger and steer it—nothing runs without your say-so." },
+                                "Personal data": { "value": "No", "valueProp": "No personal data involved—simplifies approvals." },
+                                "Data source(s)": { "value": "Open-source", "valueProp": "Relies on publicly available datasets, ensuring transparency and reproducibility." },
+                                "Choice format": { "value": "N/A", "valueProp": "No additional consent flow needed because personal data isn’t used." },
+                                "Encryption at-rest": { "value": "Yes", "valueProp": "Stored data is encrypted, reducing the risk of unauthorized access." },
+                                "Encryption in-transit": { "value": "N/A", "valueProp": "Not applicable as no sensitive data is transmitted." },
+                                "Other safeguards": { "value": "N/A", "valueProp": "No extra safeguards required beyond standard data handling practices." }
+                            }
+                        },
+                        {
+                            "id": "human-face-semantic-keyer",
+                            "name": "Human Face Semantic Keyer",
+                            "assetUrl": "https://damassets.autodesk.net/content/dam/autodesk/www/pdfs/flame-human-face-semantic2.pdf?_gl=1*xj95x6*_gcl_au*MTgxNDQyOTY1OS4xNzU1MTk3MDky*FPAU*OTI3MjE0ODU2LjE3NTUxOTcwOTQ.*_ga*NDE1NjU5ODcuMTc1NTE5NzA5MQ..*_ga_NZSJ72N6RX*czE3NTUyODM1MTMkbzUkZzAkdDE3NTUyODM2NzAkajMkbDAkaDA.",
+                            "cardImageUrl": "",
+                            "generalValueProp": "Automatically detects and isolates facial features and the human head in motion, enabling precise matte extraction for compositing workflows.",
+                            "speakingPoints": [
+                                "Identifies and separates parts of the human face",
+                                "Tracks and isolates the head in moving footage",
+                                "Extracts accurate mattes for seamless compositing",
+                                "Leverages synthetic data for training",
+                                "Automates complex face isolation processes"
+                            ],
+                            "descriptionLayman": "This feature finds and separates different parts of a person’s face in video, even when the head is moving. It then creates a matte, which is like a cut-out, so editors can easily replace backgrounds or apply effects just to the person’s face or head.",
+                            "featureInfoProps": {
+                                "Feature functionality": { "value": "Automate", "valueProp": "Carries out face and head isolation automatically, reducing the need for manual keying." },
+                                "Model source": { "value": "Open-source", "valueProp": "Uses publicly available models, fostering transparency and potential collaboration." },
+                                "Primary technique": { "value": "Computer Vision", "valueProp": "Applies image processing and recognition methods to detect and segment facial regions accurately." }
+                            },
+                            "trustProps": {
+                                "User directed feature": { "value": "Yes", "valueProp": "You trigger and steer it—nothing runs without your say-so." },
+                                "Personal data": { "value": "No", "valueProp": "No personal data involved—simplifies approvals." },
+                                "Data source(s)": { "value": "Synthetic data", "valueProp": "Uses computer-generated data to train models, avoiding real personal data." },
+                                "Choice format": { "value": "N/A", "valueProp": "No additional consent flow needed because personal data isn’t used." },
+                                "Encryption at-rest": { "value": "Yes", "valueProp": "Stored data is encrypted, reducing the risk of unauthorized access." },
+                                "Encryption in-transit": { "value": "N/A", "valueProp": "Not applicable as no sensitive data is transmitted." },
+                                "Other safeguards": { "value": "N/A", "valueProp": "No extra safeguards required beyond standard data handling practices." }
+                            }
+                        },
+                        {
+                            "id": "machine-learning-timewarp",
+                            "name": "Machine Learning Timewarp",
+                            "assetUrl": "https://damassets.autodesk.net/content/dam/autodesk/www/pdfs/flame-ml-timewrap2.pdf?_gl=1*4194nh*_gcl_au*MTgxNDQyOTY1OS4xNzU1MTk3MDky*FPAU*OTI3MjE0ODU2LjE3NTUxOTcwOTQ.*_ga*NDE1NjU5ODcuMTc1NTE5NzA5MQ..*_ga_NZSJ72N6RX*czE3NTUyODM1MTMkbzUkZzEkdDE3NTUyODM3NzQkajkkbDAkaDA.",
+                            "cardImageUrl": "",
+                            "generalValueProp": "Enhances slow-motion shots by generating extra frames, creating smoother playback without the need for additional filming.",
+                            "speakingPoints": [
+                                "Generates new frames for slow-motion sequences",
+                                "Delivers smoother motion without extra filming",
+                                "Uses open-source computer vision technology",
+                                "Employs internally generated training data",
+                                "Operates under user control without personal data"
+                            ],
+                            "descriptionLayman": "This feature takes a regular video and automatically adds extra frames to make slow-motion shots look smoother and more fluid, eliminating the choppy effect that can happen when slowing down footage.",
+                            "featureInfoProps": {
+                                "Feature functionality": { "value": "Augment", "valueProp": "Adds extra frames to enhance visual quality and fluidity in slow-motion playback." },
+                                "Model source": { "value": "Open-source", "valueProp": "Uses publicly available models, promoting transparency and community trust." },
+                                "Primary technique": { "value": "Computer Vision", "valueProp": "Analyzes video content frame-by-frame to predict and generate missing motion frames." }
+                            },
+                            "trustProps": {
+                                "User directed feature": { "value": "Yes", "valueProp": "You trigger and steer it—nothing runs without your say-so." },
+                                "Personal data": { "value": "No", "valueProp": "No personal data involved—simplifies approvals." },
+                                "Data source(s)": { "value": "Internally generated", "valueProp": "Relies on data created within the system, avoiding external dependencies." },
+                                "Choice format": { "value": "N/A", "valueProp": "No additional consent flow needed because personal data isn’t used." },
+                                "Encryption at-rest": { "value": "Yes", "valueProp": "Stored data is encrypted, reducing the risk of unauthorized access." },
+                                "Encryption in-transit": { "value": "N/A", "valueProp": "Not applicable as no sensitive data is transmitted." },
+                                "Other safeguards": { "value": "N/A", "valueProp": "No extra safeguards required beyond standard data handling practices." }
+                            }
+                        },
+                        {
+                            "id": "human-body-semantic-keyer",
+                            "name": "Human Body Semantic Keyer",
+                            "assetUrl": "https://damassets.autodesk.net/content/dam/autodesk/www/pdfs/flame-human-body-semantic-keyer.pdf?_gl=1*1ma1s37*_gcl_au*MTgxNDQyOTY1OS4xNzU1MTk3MDky*FPAU*OTI3MjE0ODU2LjE3NTUxOTcwOTQ.*_ga*NDE1NjU5ODcuMTc1NTE5NzA5MQ..*_ga_NZSJ72N6RX*czE3NTUyODM1MTMkbzUkZzEkdDE3NTUyODM4MjEkajYwJGwwJGgw",
+                            "cardImageUrl": "",
+                            "generalValueProp": "Automatically detects and isolates the human body in moving video, producing a matte for precise compositing work.",
+                            "speakingPoints": [
+                                "Identifies and isolates human bodies in motion",
+                                "Generates clean mattes for compositing workflows",
+                                "Uses open-source computer vision algorithms",
+                                "Trained on synthetic data for accuracy without privacy risk",
+                                "Automates body isolation to save manual keying time"
+                            ],
+                            "descriptionLayman": "This tool can track and separate a person’s entire body in a moving video, creating a cut-out (matte) so editors can replace backgrounds or apply effects just to that person without affecting the rest of the scene.",
+                            "featureInfoProps": {
+                                "Feature functionality": { "value": "Automate", "valueProp": "Performs full-body isolation automatically, reducing manual effort in compositing." },
+                                "Model source": { "value": "Open-source", "valueProp": "Uses publicly available models, promoting transparency and collaboration." },
+                                "Primary technique": { "value": "Computer Vision", "valueProp": "Analyzes video frames to detect and segment the human body accurately." }
+                            },
+                            "trustProps": {
+                                "User directed feature": { "value": "Yes", "valueProp": "You trigger and steer it—nothing runs without your say-so." },
+                                "Personal data": { "value": "No", "valueProp": "No personal data involved—simplifies approvals." },
+                                "Data source(s)": { "value": "Synthetic data", "valueProp": "Uses computer-generated data for training, avoiding real personal data." },
+                                "Choice format": { "value": "N/A", "valueProp": "No additional consent flow needed because personal data isn’t used." },
+                                "Encryption at-rest": { "value": "Yes", "valueProp": "Stored data is encrypted, reducing the risk of unauthorized access." },
+                                "Encryption in-transit": { "value": "N/A", "valueProp": "Not applicable as no sensitive data is transmitted." },
+                                "Other safeguards": { "value": "N/A", "valueProp": "No extra safeguards required beyond standard data handling practices." }
+                            }
+                        }
+                    ]
+                },
+
+                // Autodesk Fusion
+                {
+                    id: "fusion",
+                    name: "Autodesk Fusion",
+                    features: [
+                        {
+                            "id": "autoconstrain",
+                            "name": "AutoConstrain",
+                            "assetUrl": "https://damassets.autodesk.net/content/dam/autodesk/draftr/28335/Fusion-AutoConstrain_ax.pdf?_gl=1*4thlqz*_gcl_au*MTgxNDQyOTY1OS4xNzU1MTk3MDky*FPAU*OTI3MjE0ODU2LjE3NTUxOTcwOTQ.*_ga*NDE1NjU5ODcuMTc1NTE5NzA5MQ..*_ga_NZSJ72N6RX*czE3NTUyMzE2MTAkbzIkZzEkdDE3NTUyMzE2MjAkajUwJGwwJGgw",
+                            "cardImageUrl": "https://damassets.autodesk.net/content/dam/autodesk/draftr/28335/Fusion-AutoConstrain_ax.pdf?_gl=1*4thlqz*_gcl_au*MTgxNDQyOTY1OS4xNzU1MTk3MDky*FPAU*OTI3MjE0ODU2LjE3NTUxOTcwOTQ.*_ga*NDE1NjU5ODcuMTc1NTE5NzA5MQ..*_ga_NZSJ72N6RX*czE3NTUyMzE2MTAkbzIkZzEkdDE3NTUyMzE2MjAkajUwJGwwJGgw",
+                            "generalValueProp": "Automatically analyzes sketches and proposes the constraints and dimensions needed to fully constrain them, saving time and reducing errors.",
+                            "speakingPoints": [
+                                "Automates constraint suggestions to speed sketch setup.",
+                                "Proprietary model delivers consistent, supported behavior.",
+                                "Transformer technique recognizes patterns in sketches.",
+                                "User directed: runs only when you choose to apply it.",
+                                "Uses your sketch content; no personal data involved."
+                            ],
+                            "descriptionLayman": "This feature looks at your sketch and suggests the geometric constraints and dimensions that will fully constrain it. It removes much of the manual trial-and-error so you can move on to modeling faster while keeping control over final choices.",
+                            "featureInfoProps": {
+                                "Feature functionality": { "value": "Automate", "valueProp": "Takes over repetitive constraint discovery so you work faster with fewer manual steps." },
+                                "Model source": { "value": "Proprietary", "valueProp": "Vendor-maintained model providing predictable results and single-source support." },
+                                "Primary technique": { "value": "Transformer", "valueProp": "Modern transformer model that excels at recognizing relationships and suggesting suitable constraints quickly." }
+                            },
+                            "trustProps": {
+                                "User directed feature": { "value": "Yes", "valueProp": "Only runs when you trigger it—nothing happens in the background without your say-so." },
+                                "Personal data": { "value": "No", "valueProp": "No personal information is used, keeping privacy and approvals straightforward." },
+                                "Data source(s)": { "value": "Customer content (e.g. sketches)", "valueProp": "Uses your own sketch data so outputs fit your work; no external scraping implied." },
+                                "Choice format": { "value": "No", "valueProp": "No extra consent prompts needed for personal data since it isn’t used." },
+                                "Encryption at-rest": { "value": "Yes", "valueProp": "Project data is protected when stored, aligning with standard security practices." },
+                                "Encryption in-transit": { "value": "Yes", "valueProp": "Data is protected while moving between components or systems." },
+                                "Other safeguards": { "value": "Tokenization, De-identification", "valueProp": "Additional privacy protections reduce exposure by removing or obfuscating identifiers." }
+                            }
+                        },
+                        {
+                            "id": "fastener-classification-for-drawing-automation",
+                            "name": "Fastener Classification for Drawing Automation",
+                            "assetUrl": "https://damassets.autodesk.net/content/dam/autodesk/draftr/28335/Fusion-fastener-classification_ax.pdf?_gl=1*1hjwv1e*_gcl_au*MTgxNDQyOTY1OS4xNzU1MTk3MDky*FPAU*OTI3MjE0ODU2LjE3NTUxOTcwOTQ.*_ga*NDE1NjU5ODcuMTc1NTE5NzA5MQ..*_ga_NZSJ72N6RX*czE3NTUyMzE2MTAkbzIkZzEkdDE3NTUyMzI2MDYkajYwJGwwJGgw",
+                            "cardImageUrl": "",
+                            "generalValueProp": "Automatically detects, classifies, and omits fasteners from drawings to speed up drawing creation and reduce manual effort.",
+                            "speakingPoints": [
+                                "Automates fastener detection and omission in drawings.",
+                                "Proprietary model cited on the card.",
+                                "Encoding and classification technique recognizes fasteners.",
+                                "User directed feature; runs when you choose.",
+                                "No personal data; uses customer geometry content."
+                            ],
+                            "descriptionLayman": "The feature detects, classifies, and omits fasteners from drawings to improve the efficiency of drawing creation.",
+                            "featureInfoProps": {
+                                "Feature functionality": { "value": "Automate", "valueProp": "Removes repetitive fastener clean-up steps so drawings are ready faster." },
+                                "Model source": { "value": "Proprietary", "valueProp": "Vendor-maintained model with consistent behavior and support." },
+                                "Primary technique": { "value": "Encoding and classification", "valueProp": "Pattern-recognition approach suited to reliably identifying and categorizing fasteners." }
+                            },
+                            "trustProps": {
+                                "User directed feature": { "value": "Yes", "valueProp": "Runs only when you initiate it—no background processing." },
+                                "Personal data": { "value": "No", "valueProp": "Does not use personal information, simplifying privacy review." },
+                                "Data source(s)": { "value": "Customer content (e.g. geometry)", "valueProp": "Works from your own geometry so results match your designs." },
+                                "Choice format": { "value": "No", "valueProp": "No extra consent prompts indicated on the card." },
+                                "Encryption at-rest": { "value": "Yes", "valueProp": "Project data is protected when stored." },
+                                "Encryption in-transit": { "value": "Yes", "valueProp": "Data is protected while it moves between systems." },
+                                "Other safeguards": { "value": "Tokenization, De-identification", "valueProp": "Additional privacy protections reduce exposure by removing or obscuring identifiers." }
+                            }
+                        }
+                    ]
+                },
+
+                // Autodesk InfoDrainage
+                {
+                    id: "infodrainage",
+                    name: "Autodesk InfoDrainage",
+                    features: [
+                        {
+                            "id": "machine-learning-deluge",
+                            "name": "Machine Learning Deluge",
+                            "assetUrl": "https://damassets.autodesk.net/content/dam/autodesk/www/pdfs/infodrainage-ml-deluge.pdf?_gl=1*1pxz24l*_gcl_au*MTgxNDQyOTY1OS4xNzU1MTk3MDky*FPAU*OTI3MjE0ODU2LjE3NTUxOTcwOTQ.*_ga*NDE1NjU5ODcuMTc1NTE5NzA5MQ..*_ga_NZSJ72N6RX*czE3NTUyODM1MTMkbzUkZzEkdDE3NTUyODQwNzckajYwJGwwJGgw",
+                            "cardImageUrl": "",
+                            "generalValueProp": "Predicts flood maps quickly and accurately to aid in determining optimal placement for stormwater controls.",
+                            "speakingPoints": [
+                                "Generates accurate flood predictions for site surfaces",
+                                "Ideal for planning stormwater control placement",
+                                "Uses proprietary convolutional neural network models",
+                                "Trained with open-source data",
+                                "Secures data with encryption at-rest and in-transit"
+                            ],
+                            "descriptionLayman": "This feature helps engineers quickly see where water would collect on a site, producing a flood map that supports better decisions about where to place stormwater management systems.",
+                            "featureInfoProps": {
+                                "Feature functionality": { "value": "Analyze", "valueProp": "Examines surface and water flow data to produce accurate flood maps." },
+                                "Model source": { "value": "Proprietary", "valueProp": "Uses Autodesk’s proprietary models designed for hydrological analysis." },
+                                "Primary technique": { "value": "Convolutional Neural Networks", "valueProp": "Applies advanced image recognition models to interpret and predict flooding patterns." }
+                            },
+                            "trustProps": {
+                                "User directed feature": { "value": "Yes", "valueProp": "You control when and how flood predictions are run." },
+                                "Personal data": { "value": "No", "valueProp": "No personal data is used—simplifies compliance and privacy handling." },
+                                "Data source(s)": { "value": "Open source", "valueProp": "Trained on publicly available datasets for transparency and replicability." },
+                                "Choice format": { "value": "N/A", "valueProp": "No consent options are necessary as personal data is not used." },
+                                "Encryption at-rest": { "value": "Yes", "valueProp": "Stored data is encrypted to prevent unauthorized access." },
+                                "Encryption in-transit": { "value": "Yes", "valueProp": "Data is encrypted while being transferred to protect confidentiality." },
+                                "Other safeguards": { "value": "N/A", "valueProp": "No additional safeguards listed beyond standard security measures." }
+                            }
+                        }
+                    ]
+                },
+
+                // Autodesk Maya
+                {
+                    id: "maya",
+                    name: "Autodesk Maya",
+                    features: [
+                        {
+                            "id": "machine-learning-deformer",
+                            "name": "Machine Learning Deformer",
+                            "assetUrl": "https://damassets.autodesk.net/content/dam/autodesk/draftr/28335/Maya-machine-learning-deformer_ax.pdf?_gl=1*4t2wo*_gcl_au*MTgxNDQyOTY1OS4xNzU1MTk3MDky*FPAU*OTI3MjE0ODU2LjE3NTUxOTcwOTQ.*_ga*NDE1NjU5ODcuMTc1NTE5NzA5MQ..*_ga_NZSJ72N6RX*czE3NTUyMzE2MTAkbzIkZzEkdDE3NTUyMzE2MTQkajU2JGwwJGgw",
+                            "cardImageUrl": "",
+                            "generalValueProp": "Approximates complex character deformation quickly and interactively, helping automate and augment parts of the task while you stay in control.",
+                            "speakingPoints": [
+                                "Automate, Augment functionality to assist deformation work.",
+                                "Feed forward NN supports fast, interactive results.",
+                                "User directed feature: runs only when you choose.",
+                                "Personal data: No, per the card.",
+                                "Customer content trained locally by customers."
+                            ],
+                            "descriptionLayman": "A feature that approximates complex character deformation with something fast and interactive.",
+                            "featureInfoProps": {
+                                "Feature functionality": { "value": "Automate, Augment", "valueProp": "Assists and speeds parts of deformation work while keeping the artist in charge." },
+                                "Model source": { "value": "Proprietary", "valueProp": "Provided by the vendor, offering a single, consistent source for the model." },
+                                "Primary technique": { "value": "Feed forward NN", "valueProp": "Feed-forward neural network helps deliver quick, interactive feedback during use." }
+                            },
+                            "trustProps": {
+                                "User directed feature": { "value": "Yes", "valueProp": "Runs only when you initiate it—no background processing." },
+                                "Personal data": { "value": "No", "valueProp": "Does not use personal information, reducing privacy concerns." },
+                                "Data source(s)": { "value": "Customer content (trained by customers locally)", "valueProp": "Uses your own content locally so results align with your production assets." },
+                                "Choice format": { "value": "N/A", "valueProp": "No additional consent flow is indicated on the card." },
+                                "Encryption at-rest": { "value": "N/A", "valueProp": "Not specified on the card; no extra at-rest encryption details provided." },
+                                "Encryption in-transit": { "value": "N/A", "valueProp": "Not specified on the card; no extra in-transit encryption details provided." },
+                                "Other safeguards": { "value": "N/A", "valueProp": "No additional safeguards are listed on the card." }
+                            }
+                        },
+                        {
+                            id: "motionmaker",
+                            name: "MotionMaker",
+                            assetUrl: "https://damassets.autodesk.net/content/dam/autodesk/www/pdfs/ai-transparency-card-maya-motionmaker.pdf?_gl=1*1rqyrav*_gcl_au*MTgxNDQyOTY1OS4xNzU1MTk3MDky*FPAU*OTI3MjE0ODU2LjE3NTUxOTcwOTQ.*_ga*NDE1NjU5ODcuMTc1NTE5NzA5MQ..*_ga_NZSJ72N6RX*czE3NTUxOTcwOTEkbzEkZzEkdDE3NTUxOTc3ODYkajYwJGwwJGgw",
+                            generalValueProp: "Generate believable character motion from just a few keyframes or a motion path—so animators can block, iterate, and polish faster.",
+                            speakingPoints: [
+                                "Fills in the in-betweens automatically from sparse input, saving hours on first passes.",
+                                "Great for quick blocking or previs while keeping full control for polish.",
+                                "Fast AI inference helps teams preview motion interactively and make decisions sooner.",
+                                "Keeps work in Maya—no extra tools or handoffs required."
+                            ],
+                            descriptionLayman: "Give it a few key poses or a path, and it creates the in-between animation for you. It’s like an assistant that drafts the motion so you can focus on timing, style, and final tweaks.",
+                            featureInfoProps: {
+                                "Feature functionality": { value: "Automate, Augment", valueProp: "Automates the heavy lifting but keeps the artist in charge." },
+                                "Model source": { value: "Combination", valueProp: "Uses approaches chosen for quality and responsiveness—no single one-size-fits-all model." },
+                                "Primary technique": { value: "Feed Forward NN", valueProp: "Designed for quick, interactive feedback so teams iterate faster." }
+                            },
+                            trustProps: {
+                                "User directed feature": { value: "Yes", valueProp: "You trigger and steer it—nothing runs without your say-so." },
+                                "Personal data": { value: "No", valueProp: "No personal data involved—simplifies approvals and privacy conversations." },
+                                "Data source(s)": { value: "Internally generated", valueProp: "Does not rely on scraping customer content." },
+                                "Choice format": { value: "N/A", valueProp: "No additional consent prompts are needed." },
+                                "Encryption at-rest": { value: "Yes", valueProp: "Project assets are protected when stored, aligning with standard practices." },
+                                "Encryption in-transit": { value: "Yes", valueProp: "Data is protected while it moves—meets common IT expectations." },
+                                "Other safeguards": { value: "N/A", valueProp: "Standard environment protections—no unusual overhead." }
+                            }
+                        }
+                    ]
+                },
+
+                // Autodesk Research
+                {
+                    id: "research",
+                    name: "Autodesk Research",
+                    features: [
+                        {
+                            "id": "project-bernini-research",
+                            "name": "Project Bernini Research",
+                            "assetUrl": "https://damassets.autodesk.net/content/dam/autodesk/draftr/28335/Research-project-bernini_ax.pdf?_gl=1*1btpjmr*_gcl_au*MTgxNDQyOTY1OS4xNzU1MTk3MDky*FPAU*OTI3MjE0ODU2LjE3NTUxOTcwOTQ.*_ga*NDE1NjU5ODcuMTc1NTE5NzA5MQ..*_ga_NZSJ72N6RX*czE3NTUyODM1MTMkbzUkZzEkdDE3NTUyODQwNzckajYwJGwwJGgw",
+                            "cardImageUrl": "",
+                            "generalValueProp": "Generates functional 3D shapes from multiple input types, enabling diverse design and modeling workflows.",
+                            "speakingPoints": [
+                                "Transforms various input formats into functional 3D models",
+                                "Supports 2D images, text, voxels, and point clouds",
+                                "Uses proprietary transformer diffusion technology",
+                                "Primarily a research tool without production encryption safeguards"
+                            ],
+                            "descriptionLayman": "Project Bernini Research is an AI tool that can create useful 3D shapes from different types of information, like pictures, text descriptions, voxel grids, or 3D point data. It's a research project, so it focuses on exploring what’s possible rather than being a fully commercialized feature.",
+                            "featureInfoProps": {
+                                "Feature functionality": { "value": "Augment" },
+                                "Model source": { "value": "Proprietary" },
+                                "Primary technique": { "value": "Transformer Diffusion" }
+                            },
+                            "trustIngredientsProps": {
+                                "User directed feature": { "value": "Yes" },
+                                "Personal data": { "value": "No" },
+                                "Data source(s)": { "value": "Open-source" },
+                                "Choice format": { "value": "N/A" },
+                                "Encryption at-rest": { "value": "N/A (Research only)" },
+                                "Encryption in-transit": { "value": "N/A (Research only)" },
+                                "Other safeguards": { "value": "N/A (Research only)" }
+                            }
+                        }
+                    ]
+                },
+
+                // Autodesk Revit
+                {
+                    id: "revit",
+                    name: "Autodesk Revit",
+                    features: [
+                        {
+                            "id": "generative-design-in-revit",
+                            "name": "Generative Design in Revit",
+                            "assetUrl": "https://damassets.autodesk.net/content/dam/autodesk/draftr/28335/Revit-generative-design_ax.pdf?_gl=1*1ydvvez*_gcl_au*MTgxNDQyOTY1OS4xNzU1MTk3MDky*FPAU*OTI3MjE0ODU2LjE3NTUxOTcwOTQ.*_ga*NDE1NjU5ODcuMTc1NTE5NzA5MQ..*_ga_NZSJ72N6RX*czE3NTUyNjA1MzgkbzMkZzEkdDE3NTUyNjA1NjMkajM1JGwwJGgw",
+                            "cardImageUrl": "",
+                            "generalValueProp": "Automatically explores and analyzes design options to produce optimal result sets with clear trade-offs, helping teams make faster, informed decisions.",
+                            "speakingPoints": [
+                                "Automates option generation and comparison in Revit.",
+                                "Analyzes trade-offs to surface optimal result sets.",
+                                "Proprietary model with predictable, supported behavior.",
+                                "Genetic algorithm technique efficiently searches solutions.",
+                                "User directed feature; runs only when you choose."
+                            ],
+                            "descriptionLayman": "Works with one or more goals in tension to evolve a design study. It generates many possibilities and presents sets of results that are optimal in different ways, while making the trade-offs clear.",
+                            "featureInfoProps": {
+                                "Feature functionality": { "value": "Automate, Analyze", "valueProp": "Automates the creation of design options and analyzes them so you spend less time manual trial-and-error." },
+                                "Model source": { "value": "Proprietary", "valueProp": "Vendor-maintained model offering consistent behavior and support." },
+                                "Primary technique": { "value": "Genetic algorithm", "valueProp": "Searches large solution spaces efficiently to find strong candidates with clear trade-offs." }
+                            },
+                            "trustProps": {
+                                "User directed feature": { "value": "Yes", "valueProp": "Runs only when you trigger it—nothing happens in the background without your say-so." },
+                                "Personal data": { "value": "No", "valueProp": "Does not use personal information, simplifying privacy review." },
+                                "Data source(s)": { "value": "N/A", "valueProp": "Not specified on the card; no particular data sources are listed." },
+                                "Choice format": { "value": "N/A", "valueProp": "No additional consent prompts are indicated on the card." },
+                                "Encryption at-rest": { "value": "N/A", "valueProp": "Not specified on the card; no at-rest encryption details provided." },
+                                "Encryption in-transit": { "value": "N/A", "valueProp": "Not specified on the card; no in-transit encryption details provided." },
+                                "Other safeguards": { "value": "N/A", "valueProp": "No additional safeguards are listed on the card." }
+                            }
+                        }
+                    ]
+                },
+
+                // Autodesk TakeOff
+                {
+                    id: "takeoff",
+                    name: "Autodesk TakeOff",
+                    features: [
+                        {
+                            "id": "automated-symbol-detection",
+                            "name": "Automated Symbol Detection",
+                            "assetUrl": "https://damassets.autodesk.net/content/dam/autodesk/www/pdfs/takeoff-automated-symbol3.pdf?_gl=1*1ugfcwy*_gcl_au*MTgxNDQyOTY1OS4xNzU1MTk3MDky*FPAU*OTI3MjE0ODU2LjE3NTUxOTcwOTQ.*_ga*NDE1NjU5ODcuMTc1NTE5NzA5MQ..*_ga_NZSJ72N6RX*czE3NTUyODM1MTMkbzUkZzEkdDE3NTUyODQ2NzEkajYwJGwwJGgw",
+                            "cardImageUrl": "",
+                            "generalValueProp": "Automatically detects and counts identical symbols on a drawing, streamlining takeoff processes.",
+                            "speakingPoints": [
+                                "Automates symbol detection and counting on drawings.",
+                                "Uses proprietary computer vision models.",
+                                "Reduces manual effort and speeds up workflows.",
+                                "Encrypts data both at rest and in transit.",
+                                "Operates without collecting personal data."
+                            ],
+                            "descriptionLayman": "This feature uses AI to scan a drawing and quickly find and count all instances of the same symbol, saving time and ensuring accuracy without needing to do it by hand.",
+                            "featureInfoProps": {
+                                "Feature functionality": { "value": "Automate" },
+                                "Model source": { "value": "Proprietary" },
+                                "Primary technique": { "value": "Computer Vision" }
+                            },
+                            "trustInfoProps": {
+                                "User directed feature": { "value": "Yes" },
+                                "Personal data": { "value": "No" },
+                                "Data source(s)": { "value": "N/A" },
+                                "Choice format": { "value": "N/A" },
+                                "Encryption at-rest": { "value": "Yes" },
+                                "Encryption in-transit": { "value": "Yes" },
+                                "Other safeguards": { "value": "N/A" }
+                            }
+                        }
+                    ]
+                },
+
+                // Autodesk TradeTapp
+                {
+                    id: "tradetapp",
+                    name: "Autodesk TradeTapp",
+                    features: [
+                        {
+                            "id": "financial-data-extraction",
+                            "name": "Financial Data Extraction",
+                            "assetUrl": "https://damassets.autodesk.net/content/dam/autodesk/www/pdfs/tradetapp-financial-data-extraction.pdf?_gl=1*1ugfcwy*_gcl_au*MTgxNDQyOTY1OS4xNzU1MTk3MDky*FPAU*OTI3MjE0ODU2LjE3NTUxOTcwOTQ.*_ga*NDE1NjU5ODcuMTc1NTE5NzA5MQ..*_ga_NZSJ72N6RX*czE3NTUyODM1MTMkbzUkZzEkdDE3NTUyODQ2NzEkajYwJGwwJGgw",
+                            "cardImageUrl": "",
+                            "generalValueProp": "Automatically extracts and structures data from PDF financial statements, providing contractors with a complete data view for subcontractor qualification.",
+                            "speakingPoints": [
+                                "Automates structured data creation from PDF financial statements",
+                                "Supports comprehensive subcontractor qualification",
+                                "Uses proprietary computer vision technology",
+                                "Protects data with encryption and de-identification safeguards"
+                            ],
+                            "descriptionLayman": "This feature takes PDF financial statements and turns them into organized, easy-to-read data so contractors can better understand a subcontractor’s financial standing, helping them make informed hiring decisions.",
+                            "featureInfoProps": {
+                                "Feature functionality": { "value": "Automate" },
+                                "Model source": { "value": "Proprietary" },
+                                "Primary technique": { "value": "Computer Vision" }
+                            },
+                            "trustIngredientsProps": {
+                                "User directed feature": { "value": "Yes" },
+                                "Personal data": { "value": "No" },
+                                "Data source(s)": { "value": "Customer content (e.g. PDF document)" },
+                                "Choice format": { "value": "No" },
+                                "Encryption at-rest": { "value": "Yes" },
+                                "Encryption in-transit": { "value": "Yes" },
+                                "Other safeguards": { "value": "Anonymization, De-identification" }
+                            }
+                        }
+                    ]
+                }
+            ]
+        };
+
+        // Fixed label lists
+        const FEATURE_INFO_TITLES = ["Feature functionality", "Model source", "Primary technique"];
+        const TRUST_TITLES = ["User directed feature", "Personal data", "Data source(s)", "Choice format", "Encryption at-rest", "Encryption in-transit", "Other safeguards"];
+
+        // Consistent layman definitions for labels
+        function getLabelMeaning(title) {
+            switch ((title || '').toLowerCase()) {
+                case 'feature functionality':
+                    return "what kind of help the AI provides (does it automate steps, augment your work, or both?)";
+                case 'model source':
+                    return "where the AI model comes from (Autodesk-built, third-party, fine-tuned, or a combination)";
+                case 'primary technique':
+                    return "the main AI method used (e.g., a type of neural network or other ML approach)";
+                case 'user directed feature':
+                    return "whether you actively trigger and control the feature (not running in the background)";
+                case 'personal data':
+                    return "whether the feature uses personal information about people";
+                case 'data source(s)':
+                    return "what data the AI relies on (e.g., project files, internally generated data, or public datasets)";
+                case 'choice format':
+                    return "how you give consent or opt in (if needed) for data use";
+                case 'encryption at-rest':
+                    return "how data is protected when stored";
+                case 'encryption in-transit':
+                    return "how data is protected while it’s moving between systems";
+                case 'other safeguards':
+                    return "any additional protections (e.g., access controls, auditing, environment isolation)";
+                default:
+                    return "explanation not provided yet";
+            }
+        }
+
+        // ---------- UI Wiring ----------
+        const productSelect = document.getElementById('productSelect');
+        const featureSelect = document.getElementById('featureSelect');
+        const productSelectWrap = document.getElementById('productSelectWrap');
+        const featureSelectWrap = document.getElementById('featureSelectWrap');
+        const detailsPanel = document.getElementById('detailsPanel');
+        const leftPanel = document.getElementById('leftPanel');
+
+        const descEl = document.getElementById('desc');
+        const featureInfoEl = document.getElementById('featureInfo');
+        const trustListEl = document.getElementById('trustList');
+        const genValueProp = document.getElementById('genValueProp');
+        const speakingPoints = document.getElementById('speakingPoints');
+        const assetFrame = document.getElementById('assetFrame');
+        const assetPlaceholder = document.getElementById('assetPlaceholder');
+        const assetLinkWrap = document.getElementById('assetLinkWrap');
+
+        function init() {
+            // Product select: add default "--"
+            productSelect.innerHTML = '';
+            const prodDefault = document.createElement('option');
+            prodDefault.value = '';
+            prodDefault.textContent = '--';
+            productSelect.appendChild(prodDefault);
+
+            for (const p of DATA.products) {
+                const opt = document.createElement('option');
+                opt.value = p.id;
+                opt.textContent = p.name;
+                productSelect.appendChild(opt);
+            }
+
+            // Start state: only product select visible
+            featureSelectWrap.classList.add('hidden');
+            detailsPanel.classList.add('hidden');
+            leftPanel.classList.add('hidden');
+            resetFeatureSelect();
+            resetPanels();
+
+            productSelect.addEventListener('change', onProductChange);
+            featureSelect.addEventListener('change', onFeatureChange);
+        }
+
+        function resetFeatureSelect() {
+            featureSelect.innerHTML = '';
+            const featDefault = document.createElement('option');
+            featDefault.value = '';
+            featDefault.textContent = '--';
+            featureSelect.appendChild(featDefault);
+            featureSelect.disabled = true;
+        }
+
+        function resetPanels() {
+            // Clear dynamic regions
+            buildDescription(''); // clears desc box content
+            featureInfoEl.innerHTML = '';
+            trustListEl.innerHTML = '';
+            genValueProp.textContent = 'Select a product and AI feature to see a quick, customer-friendly summary here.';
+            speakingPoints.innerHTML = '<li class="muted">You’ll see 3–5 punchy talk tracks here once you pick a feature.</li>';
+            // Reset asset
+            assetFrame.src = '';
+            assetFrame.style.display = 'none';
+            assetPlaceholder.style.display = 'flex';
+            assetLinkWrap.innerHTML = '';
+        }
+
+        function findProduct(id) { return DATA.products.find(p => p.id === id); }
+        function findFeature(prod, id) {
+            var list = (prod && prod.features) ? prod.features : [];
+            return list.find(function (f) { return f.id === id; });
+        }
+
+        function onProductChange() {
+            const prodId = productSelect.value;
+            // Whenever product changes, hide everything after it
+            featureSelectWrap.classList.add('hidden');
+            detailsPanel.classList.add('hidden');
+            leftPanel.classList.add('hidden');
+            resetFeatureSelect();
+            resetPanels();
+
+            if (!prodId) return; // still on "--"
+
+            const prod = findProduct(prodId);
+            if (!prod) return;
+
+            // Populate feature select
+            for (const f of prod.features) {
+                const opt = document.createElement('option');
+                opt.value = f.id;
+                opt.textContent = f.name;
+                featureSelect.appendChild(opt);
+            }
+            featureSelect.disabled = false;
+            featureSelectWrap.classList.remove('hidden');
+        }
+
+        function onFeatureChange() {
+            const prod = findProduct(productSelect.value);
+            const featId = featureSelect.value;
+
+            // Hide panels until a real feature is selected (not "--")
+            detailsPanel.classList.add('hidden');
+            leftPanel.classList.add('hidden');
+            resetPanels();
+
+            if (!prod || !featId) return;
+
+            const feat = findFeature(prod, featId);
+            if (!feat) return;
+
+            // Show panels
+            detailsPanel.classList.remove('hidden');
+            leftPanel.classList.remove('hidden');
+
+            // Top summary
+            genValueProp.textContent = feat.generalValueProp || '—';
+            speakingPoints.innerHTML = '';
+            if (feat.speakingPoints?.length) {
+                for (const sp of feat.speakingPoints) {
+                    const li = document.createElement('li');
+                    li.textContent = sp;
+                    speakingPoints.appendChild(li);
+                }
+            } else {
+                speakingPoints.innerHTML = '<li class="muted">No speaking points provided.</li>';
+            }
+
+            // Description toggle content
+            buildDescription(feat.descriptionLayman || '');
+
+            // Asset
+            if (feat.assetUrl) {
+                assetFrame.src = feat.assetUrl + '#toolbar=0&navpanes=0&scrollbar=0';
+                assetFrame.style.display = 'block';
+                assetPlaceholder.style.display = 'none';
+                const link = document.createElement('a');
+                link.href = feat.assetUrl; link.target = '_blank'; link.rel = 'noopener';
+                link.className = 'inline';
+                link.textContent = ' Open source card';
+                assetLinkWrap.innerHTML = '';
+                assetLinkWrap.appendChild(link);
+            }
+
+            // Feature Information: fixed labels
+            featureInfoEl.innerHTML = '';
+            FEATURE_INFO_TITLES.forEach((title) => {
+                const cfg = feat.featureInfoProps?.[title];
+                featureInfoEl.appendChild(renderLabelWithDefinition(title, cfg));
+            });
+
+            // Trust Ingredients: fixed labels
+            trustListEl.innerHTML = '';
+            TRUST_TITLES.forEach((title) => {
+                const cfg = feat.trustProps?.[title];
+                trustListEl.appendChild(renderLabelWithDefinition(title, cfg));
+            });
+        }
+
+        // Build the Description toggle box (styled like line items)
+        function buildDescription(text) {
+            descEl.innerHTML = '';
+            descEl.className = 'toggle-item';
+            const title = document.createElement('div');
+            title.className = 'toggle-title';
+            title.textContent = 'Description';
+            descEl.appendChild(title);
+
+            // click/keyboard toggle
+            descEl.setAttribute('role', 'button');
+            descEl.setAttribute('tabindex', '0');
+            descEl.setAttribute('aria-expanded', 'false');
+
+            function toggle() {
+                const existing = descEl.querySelector('.toggle-body');
+                if (existing) {
+                    existing.remove();
+                    descEl.setAttribute('aria-expanded', 'false');
+                    return;
+                }
+                if (!text) return;
+                const body = document.createElement('div');
+                body.className = 'toggle-body';
+                body.textContent = text;
+                descEl.appendChild(body);
+                descEl.setAttribute('aria-expanded', 'true');
+            }
+            descEl.onclick = toggle;
+            descEl.onkeydown = (e) => {
+                if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+            };
+        }
+
+        // Render a label item that toggles: definition + raw value + value prop
+        function renderLabelWithDefinition(title, config) {
+            const div = document.createElement('div');
+            div.className = 'toggle-item';
+            div.setAttribute('role', 'button');
+            div.setAttribute('tabindex', '0');
+            div.setAttribute('aria-expanded', 'false');
+
+            div.innerHTML = `<div class="toggle-title">${escapeHtml(title || '—')}</div>`;
+
+            function toggle() {
+                const existing = div.querySelector('.toggle-body');
+                if (existing) {
+                    existing.remove();
+                    div.setAttribute('aria-expanded', 'false');
+                    return;
+                }
+                const body = document.createElement('div');
+                body.className = 'toggle-body';
+                const meaning = getLabelMeaning(title);
+                const rawVal = (config && typeof config.value !== 'undefined') ? config.value : '—';
+                const vpText = (config && config.valueProp) ? config.valueProp : 'Value proposition not provided yet for this feature.';
+                body.innerHTML = `
+          <div style="font-style:italic; border-bottom:1px solid var(--border); padding-bottom:4px; margin-bottom:6px;">
+            <em>${escapeHtml(title)}:</em> ${escapeHtml(meaning)}
+          </div>
+          <div><strong>${escapeHtml(String(rawVal))}</strong> — ${escapeHtml(vpText)}</div>
+        `;
+                div.appendChild(body);
+                div.setAttribute('aria-expanded', 'true');
+            }
+
+            div.addEventListener('click', toggle);
+            div.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+            });
+
+            return div;
+        }
+
+        function escapeHtml(s) {
+            return String(s)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+
+</html>
